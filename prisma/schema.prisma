@@ -1,0 +1,258 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id          String  @id @default(uuid())
+  email       String  @unique
+  password    String
+  role        Role
+  name        String
+  avatar      String?
+  phoneNumber String?
+
+  courses       Course[]       @relation("TeacherCourses")
+  enrollments   Enrollment[]
+  payments      Payment[]
+  notes         Note[]
+  watchSessions WatchSession[]
+
+  createdAt DateTime  @default(now())
+  reviews   Review[]
+  attempt   Attempt[]
+}
+
+model Course {
+  id          String @id @default(uuid())
+  title       String
+  description String
+  thumbnail   String
+  amount      Float
+
+  teacher   User   @relation("TeacherCourses", fields: [teacherId], references: [id])
+  teacherId String
+
+  sections      Section[]
+  enrollments   Enrollment[]
+  reviews       Review[]
+  watchSessions WatchSession[]
+
+  createdAt DateTime   @default(now())
+  payments  Payment[]
+  notes     Note[]
+  questions Question[]
+}
+
+// derived attribute
+// 1. total_video
+// 2. total_student
+// 3. avg_rating
+// 4. total_duration
+
+model Section {
+  id    String @id @default(uuid())
+  title String
+  order Int
+
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId String
+
+  Contents Content[]
+  quizzes  Quiz[]
+}
+
+model Content {
+  id          String      @id @default(uuid())
+  title       String
+  description String?
+  type        ContentType // ← enum used here
+
+  fileUrl  String?
+  videoUrl String?
+  duration Int?
+  preview  Boolean @default(false)
+
+  section_id    String
+  section       Section        @relation(fields: [section_id], references: [id])
+  watchSessions WatchSession[]
+  notes         Note[]
+}
+
+enum ContentType {
+  VIDEO
+  FILE
+  PDF
+  QUIZ
+}
+
+// course enrollment
+model Enrollment {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId String
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@index([userId])
+}
+
+model Payment {
+  id     String        @id @default(uuid())
+  amount Float
+  status PaymentStatus
+
+  paymentId String
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String
+
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId String
+
+  createdAt DateTime @default(now())
+
+  @@index([courseId])
+  @@index([userId])
+}
+
+model Quiz {
+  id    String @id @default(uuid())
+  title String
+
+  section   Section @relation(fields: [sectionId], references: [id])
+  sectionId String
+
+  totalMarks Int?
+  questions Question[]
+  attempts  Attempt[]
+}
+
+model WatchSession {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId String
+
+  Contents Content @relation(fields: [videoId], references: [id])
+  videoId  String
+
+  watchTime Int @default(0)// seconds  
+  date      String // "2026-02-15"
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+model Note {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId String
+
+  Contents Content? @relation(fields: [videoId], references: [id])
+  videoId  String?
+
+  content String // Markdown text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Review {
+  id String @id @default(uuid())
+
+  rating  Int // 1 to 5
+  comment String?
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, courseId])
+}
+
+model Question {
+  id String @id @default(uuid())
+
+  title   String
+  content String? // detailed question description
+  marks Int @default(0)
+
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId String
+
+  quiz   Quiz?   @relation(fields: [quizId], references: [id])
+  quizId String?
+
+  options Option[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Option {
+  id String @id @default(uuid())
+
+  text      String
+  isCorrect Boolean @default(false)
+
+  question   Question @relation(fields: [questionId], references: [id])
+  questionId String
+}
+
+model Attempt {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  quiz   Quiz   @relation(fields: [quizId], references: [id])
+  quizId String
+
+  marks Int
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
