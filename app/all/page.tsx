@@ -27,92 +27,75 @@ import {
   CircleDollarSign, UserCheck, BookOpenCheck, Layers
 } from "lucide-react";
 import { MOCK_ADMIN_PAYMENTS, MOCK_ADMIN_USERS, MOCK_CATALOG, MOCK_ENROLLED_COURSES, MOCK_NOTES, MOCK_TEACHER_COURSES } from "@/testing/mockData";
+import { StudentDashboard } from "@/components/student/StudentDashboard";
+import { CoursePlaceholder } from "@/components/student/student_components/CoursePlaceholder";
+import { StudentCerts } from "@/components/student/StudentCerts";
+import { StudentNotes } from "@/components/student/StudentNotes";
+import { StudentBrowse } from "@/components/student/StudentBrowse";
+import { StudentCourses } from "@/components/student/StudentCourses";
+import { StarRating } from "@/components/student/student_components/StarRating";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const GradientCard = ({ gradient, children, className = "" }:any) => (
+const GradientCard = ({ gradient, children, className = "" }: any) => (
   <div className={`relative overflow-hidden rounded-xl ${className}`} style={{ background: gradient }}>
     {children}
   </div>
 );
 
-const StatusBadge = ({ status }:any) => {
-  const map:any = {
-    SUCCESS:  { label: "Success",  className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-    PENDING:  { label: "Pending",  className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
+const StatusBadge = ({ status }: any) => {
+  const map: any = {
+    SUCCESS: { label: "Success", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+    PENDING: { label: "Pending", className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
     REFUNDED: { label: "Refunded", className: "bg-blue-500/15 text-blue-400 border-blue-500/30" },
-    FAILED:   { label: "Failed",   className: "bg-red-500/15 text-red-400 border-red-500/30" },
-    Published:{ label: "Published",className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-    Draft:    { label: "Draft",    className: "bg-slate-500/15 text-slate-400 border-slate-500/30" },
+    FAILED: { label: "Failed", className: "bg-red-500/15 text-red-400 border-red-500/30" },
+    Published: { label: "Published", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+    Draft: { label: "Draft", className: "bg-slate-500/15 text-slate-400 border-slate-500/30" },
   };
   const s = map[status] ?? { label: status, className: "" };
   return <Badge variant="outline" className={`text-xs font-medium ${s.className}`}>{s.label}</Badge>;
 };
 
-const RoleBadge = ({ role }:any) => {
-  const map:any = {
+const RoleBadge = ({ role }: any) => {
+  const map: any = {
     STUDENT: "bg-blue-500/15 text-blue-400 border-blue-500/30",
     TEACHER: "bg-violet-500/15 text-violet-400 border-violet-500/30",
-    ADMIN:   "bg-rose-500/15 text-rose-400 border-rose-500/30",
+    ADMIN: "bg-rose-500/15 text-rose-400 border-rose-500/30",
   };
   return <Badge variant="outline" className={`text-xs font-medium ${map[role] ?? ""}`}>{role}</Badge>;
 };
 
-const StarRating = ({ rating, size = "sm" }:any) => (
-  <span className={`flex items-center gap-1 ${size === "sm" ? "text-xs" : "text-sm"}`}>
-    <Star className={`${size === "sm" ? "h-3 w-3" : "h-4 w-4"} fill-amber-400 text-amber-400`} />
-    <span className="text-amber-400 font-semibold">{rating}</span>
-  </span>
-);
-
-const CoursePlaceholder = ({ title, category }:any) => {
-  const gradients = [
-    "linear-gradient(135deg, #0f2027, #203a43, #2c5364)",
-    "linear-gradient(135deg, #1a0533, #2d1b69, #11998e)",
-    "linear-gradient(135deg, #200122, #6f0000, #200122)",
-    "linear-gradient(135deg, #0f0c29, #302b63, #24243e)",
-    "linear-gradient(135deg, #134e5e, #71b280)",
-    "linear-gradient(135deg, #373b44, #4286f4)",
-  ];
-  const idx = title.charCodeAt(0) % gradients.length;
-  return (
-    <div className="w-full h-full flex flex-col items-center justify-center p-4" style={{ background: gradients[idx] }}>
-      <BookOpen className="h-8 w-8 text-white/50 mb-2" />
-      <span className="text-xs text-white/40 text-center font-medium">{category}</span>
-    </div>
-  );
-};
 
 // ─── Shared Layout ────────────────────────────────────────────────────────────
 
-const AppLayout = ({ activeView, setActiveView, currentRole, setCurrentRole, children }:any) => {
+const AppLayout = ({ activeView, setActiveView, currentRole, setCurrentRole, children }: any) => {
   const studentNav = [
-    { icon: LayoutDashboard, label: "Dashboard",  key: "s-dashboard" },
-    { icon: BookOpen,         label: "My Courses", key: "s-courses" },
-    { icon: Search,           label: "Browse",     key: "s-browse" },
-    { icon: StickyNote,       label: "Notes",      key: "s-notes" },
-    { icon: Award,            label: "Certificates",key: "s-certs" },
+    { icon: LayoutDashboard, label: "Dashboard", key: "s-dashboard" },
+    { icon: BookOpen, label: "My Courses", key: "s-courses" },
+    { icon: Search, label: "Browse", key: "s-browse" },
+    { icon: StickyNote, label: "Notes", key: "s-notes" },
+    { icon: Award, label: "Certificates", key: "s-certs" },
   ];
   const teacherNav = [
     { icon: LayoutDashboard, label: "Dashboard", key: "t-dashboard" },
-    { icon: BookOpen,        label: "My Courses", key: "t-courses" },
-    { icon: BarChart3,       label: "Analytics",  key: "t-analytics" },
-    { icon: DollarSign,      label: "Earnings",   key: "t-earnings" },
+    { icon: BookOpen, label: "My Courses", key: "t-courses" },
+    { icon: BarChart3, label: "Analytics", key: "t-analytics" },
+    { icon: DollarSign, label: "Earnings", key: "t-earnings" },
   ];
   const adminNav = [
-    { icon: LayoutDashboard, label: "Overview",  key: "a-dashboard" },
-    { icon: Users,           label: "Users",     key: "a-users" },
-    { icon: BookOpen,        label: "Courses",   key: "a-courses" },
-    { icon: DollarSign,      label: "Payments",  key: "a-payments" },
+    { icon: LayoutDashboard, label: "Overview", key: "a-dashboard" },
+    { icon: Users, label: "Users", key: "a-users" },
+    { icon: BookOpen, label: "Courses", key: "a-courses" },
+    { icon: DollarSign, label: "Payments", key: "a-payments" },
   ];
 
-  const navMap:any = { student: studentNav, teacher: teacherNav, admin: adminNav };
+  const navMap: any = { student: studentNav, teacher: teacherNav, admin: adminNav };
   const nav = navMap[currentRole];
 
-  const roleColors:any = {
+  const roleColors: any = {
     student: "from-blue-600 to-cyan-500",
     teacher: "from-violet-600 to-fuchsia-500",
-    admin:   "from-rose-600 to-orange-500",
+    admin: "from-rose-600 to-orange-500",
   };
 
   return (
@@ -155,13 +138,12 @@ const AppLayout = ({ activeView, setActiveView, currentRole, setCurrentRole, chi
 
         {/* Nav */}
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-          {nav.map(({ icon: Icon, label, key }:any) => (
+          {nav.map(({ icon: Icon, label, key }: any) => (
             <button key={key} onClick={() => setActiveView(key)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
-                activeView === key
-                  ? `bg-gradient-to-r ${roleColors[currentRole]} text-white font-semibold shadow-lg shadow-black/20`
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-              }`}>
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${activeView === key
+                ? `bg-gradient-to-r ${roleColors[currentRole]} text-white font-semibold shadow-lg shadow-black/20`
+                : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
+                }`}>
               <Icon className="h-4 w-4 flex-shrink-0" />
               {label}
             </button>
@@ -209,298 +191,6 @@ const AppLayout = ({ activeView, setActiveView, currentRole, setCurrentRole, chi
   );
 };
 
-// ─── STUDENT VIEWS ────────────────────────────────────────────────────────────
-
-const StudentDashboard = ({ setActiveView }:any) => (
-  <div className="p-6 space-y-6">
-    {/* Header */}
-    <div className="flex items-start justify-between">
-      <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">Welcome back, James 👋</h1>
-        <p className="text-slate-400 text-sm mt-1">You're on a 7-day learning streak. Keep it up!</p>
-      </div>
-      <Button onClick={() => setActiveView("s-browse")} className="bg-blue-600 hover:bg-blue-500 text-white h-9 text-sm gap-2">
-        <Search className="h-3.5 w-3.5" /> Browse Courses
-      </Button>
-    </div>
-
-    {/* Stats */}
-    <div className="grid grid-cols-4 gap-4">
-      {[
-        { label: "Courses Enrolled", value: "3", icon: BookOpen, grad: "from-blue-600/20 to-cyan-500/20", iconColor: "text-blue-400" },
-        { label: "Hours Learned", value: "48.5h", icon: Clock, grad: "from-violet-600/20 to-fuchsia-500/20", iconColor: "text-violet-400" },
-        { label: "Certificates", value: "1", icon: Award, grad: "from-amber-600/20 to-orange-500/20", iconColor: "text-amber-400" },
-        { label: "Avg. Progress", value: "64%", icon: TrendingUp, grad: "from-emerald-600/20 to-teal-500/20", iconColor: "text-emerald-400" },
-      ].map(({ label, value, icon: Icon, grad, iconColor }) => (
-        <Card key={label} className={`bg-gradient-to-br ${grad} border-white/10`}>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs text-slate-400 font-medium">{label}</span>
-              <Icon className={`h-4 w-4 ${iconColor}`} />
-            </div>
-            <p className="text-2xl font-bold text-white">{value}</p>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-
-    {/* Continue Learning */}
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base font-semibold text-white">Continue Learning</h2>
-        <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white text-xs gap-1" onClick={() => setActiveView("s-courses")}>
-          View all <ChevronRight className="h-3 w-3" />
-        </Button>
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        {MOCK_ENROLLED_COURSES.map((course) => (
-          <Card key={course.id} className="bg-[#0f1420] border-white/8 overflow-hidden hover:border-white/15 transition-all group cursor-pointer">
-            <div className="h-32 relative overflow-hidden">
-              <CoursePlaceholder title={course.title} category={course.category} />
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all bg-black/40">
-                <Button size="sm" className="bg-white text-black hover:bg-white/90 h-8 text-xs gap-1.5">
-                  <Play className="h-3 w-3 fill-black" /> Continue
-                </Button>
-              </div>
-              <Badge className="absolute top-2 right-2 bg-black/60 text-white border-0 text-xs">{course.category}</Badge>
-            </div>
-            <CardContent className="p-4">
-              <h3 className="font-semibold text-sm text-white leading-snug mb-1 line-clamp-1">{course.title}</h3>
-              <p className="text-xs text-slate-500 mb-3">{course.teacher}</p>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">{course.progress}% complete</span>
-                  <span className="text-slate-500">{course.totalVideos} lessons</span>
-                </div>
-                <Progress value={course.progress} className="h-1 bg-white/10" />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-
-    {/* Recent Notes */}
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base font-semibold text-white">Recent Notes</h2>
-        <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white text-xs gap-1" onClick={() => setActiveView("s-notes")}>
-          View all <ChevronRight className="h-3 w-3" />
-        </Button>
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        {MOCK_NOTES.map((note) => (
-          <Card key={note.id} className="bg-[#0f1420] border-white/8 hover:border-white/15 transition-all cursor-pointer">
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-2 mb-3">
-                <Badge variant="outline" className="text-xs border-blue-500/30 text-blue-400 bg-blue-500/10 shrink-0">{note.course.split(" ").slice(0,2).join(" ")}</Badge>
-                <span className="text-xs text-slate-600">{note.createdAt}</span>
-              </div>
-              <p className="text-sm text-slate-300 leading-relaxed line-clamp-3">{note.content}</p>
-              <div className="mt-3 flex items-center gap-1 text-xs text-slate-500">
-                <Video className="h-3 w-3" /> {note.video} · {note.time}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  </div>
-);
-
-const StudentCourses = () => (
-  <div className="p-6 space-y-6">
-    <div className="flex items-center justify-between">
-      <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">My Courses</h1>
-        <p className="text-slate-400 text-sm mt-1">{MOCK_ENROLLED_COURSES.length} enrolled courses</p>
-      </div>
-      <div className="flex items-center gap-2">
-        <Input placeholder="Search courses..." className="w-56 h-9 bg-white/5 border-white/10 text-sm text-slate-300 placeholder:text-slate-600" />
-      </div>
-    </div>
-
-    <div className="space-y-3">
-      {MOCK_ENROLLED_COURSES.map((course) => (
-        <Card key={course.id} className="bg-[#0f1420] border-white/8 hover:border-white/15 transition-all group cursor-pointer">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-4">
-              <div className="w-20 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                <CoursePlaceholder title={course.title} category={course.category} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-white text-sm leading-snug mb-0.5">{course.title}</h3>
-                    <p className="text-xs text-slate-500">{course.teacher}</p>
-                  </div>
-                  <div className="flex items-center gap-3 flex-shrink-0">
-                    <StarRating rating={course.rating} />
-                    <Badge variant="outline" className="text-xs border-white/10 text-slate-400">{course.duration}</Badge>
-                    <Button size="sm" className="bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 hover:border-blue-500 h-8 text-xs gap-1.5 transition-all">
-                      <Play className="h-3 w-3" /> Resume
-                    </Button>
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs text-slate-500">{course.progress}% complete</span>
-                      <span className="text-xs text-slate-600">{Math.round(course.totalVideos * course.progress / 100)}/{course.totalVideos} lessons</span>
-                    </div>
-                    <Progress value={course.progress} className="h-1.5 bg-white/10" />
-                  </div>
-                  {course.progress >= 90 && (
-                    <Badge className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs">
-                      <CheckCircle2 className="h-3 w-3 mr-1" /> Near Complete
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  </div>
-);
-
-const StudentBrowse = () => {
-  const [search, setSearch] = useState("");
-  const filtered = MOCK_CATALOG.filter(c =>
-    c.title.toLowerCase().includes(search.toLowerCase()) ||
-    c.category.toLowerCase().includes(search.toLowerCase())
-  );
-
-  return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">Browse Courses</h1>
-        <p className="text-slate-400 text-sm mt-1">Discover your next skill</p>
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-          <Input value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Search courses, categories..." className="pl-10 h-10 bg-white/5 border-white/10 text-slate-200 placeholder:text-slate-600" />
-        </div>
-        <Button variant="outline" size="sm" className="border-white/10 text-slate-400 hover:text-white bg-white/5 gap-2">
-          <Filter className="h-3.5 w-3.5" /> Filter
-        </Button>
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        {filtered.map((course) => (
-          <Card key={course.id} className="bg-[#0f1420] border-white/8 hover:border-white/15 transition-all group cursor-pointer overflow-hidden">
-            <div className="h-36 relative">
-              <CoursePlaceholder title={course.title} category={course.category} />
-              <Badge className="absolute top-3 left-3 bg-black/60 text-white border-0 text-xs">{course.category}</Badge>
-            </div>
-            <CardContent className="p-4">
-              <h3 className="font-semibold text-sm text-white mb-1 line-clamp-2 leading-snug">{course.title}</h3>
-              <p className="text-xs text-slate-500 mb-3">{course.teacher}</p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <StarRating rating={course.rating} />
-                  <span className="text-xs text-slate-500">{course.students.toLocaleString()} students</span>
-                </div>
-                <span className="font-bold text-white text-sm">${course.amount}</span>
-              </div>
-              <Button className="w-full mt-3 h-8 text-xs bg-blue-600/15 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/20 hover:border-transparent transition-all">
-                Enroll Now
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const StudentNotes = () => {
-  const [editing, setEditing] = useState(null);
-  return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">My Notes</h1>
-          <p className="text-slate-400 text-sm mt-1">{MOCK_NOTES.length} notes across 3 courses</p>
-        </div>
-        <Button className="bg-blue-600 hover:bg-blue-500 text-white h-9 text-sm gap-2">
-          <PlusCircle className="h-3.5 w-3.5" /> Add Note
-        </Button>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        {MOCK_NOTES.map((note) => (
-          <Card key={note.id} className="bg-[#0f1420] border-white/8 hover:border-white/15 transition-all">
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between mb-3">
-                <div className="space-y-1">
-                  <Badge variant="outline" className="text-xs border-blue-500/30 text-blue-400 bg-blue-500/10">{note.course.split(" ").slice(0,3).join(" ")}</Badge>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-500 hover:text-white hover:bg-white/5">
-                    <Edit3 className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-500 hover:text-rose-400 hover:bg-rose-500/5">
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-              <p className="text-sm text-slate-200 leading-relaxed mb-4">{note.content}</p>
-              <Separator className="bg-white/5 mb-3" />
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <div className="flex items-center gap-1.5">
-                  <Video className="h-3 w-3" />
-                  <span>{note.video}</span>
-                  <span className="text-slate-600">·</span>
-                  <span className="font-mono text-blue-400">{note.time}</span>
-                </div>
-                <span>{note.createdAt}</span>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const StudentCerts = () => (
-  <div className="p-6 space-y-6">
-    <h1 className="text-2xl font-bold text-white tracking-tight">Certificates</h1>
-    <div className="grid grid-cols-2 gap-4">
-      <Card className="bg-gradient-to-br from-amber-600/10 to-orange-600/10 border-amber-500/20">
-        <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center flex-shrink-0">
-              <Award className="h-6 w-6 text-amber-400" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-white mb-1">UI/UX Design Fundamentals</h3>
-              <p className="text-sm text-slate-400 mb-1">Issued by Maya Patel · Feb 2026</p>
-              <p className="text-xs text-slate-500 mb-4">Certificate ID: CERT-2026-UXDF-9284</p>
-              <div className="flex gap-2">
-                <Button size="sm" className="h-8 text-xs bg-amber-500/20 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/30 hover:border-transparent transition-all">
-                  View Certificate
-                </Button>
-                <Button size="sm" variant="ghost" className="h-8 text-xs text-slate-400 hover:text-white border border-white/10">
-                  Download PDF
-                </Button>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-      <Card className="bg-[#0f1420] border-white/8 border-dashed flex items-center justify-center min-h-[140px]">
-        <div className="text-center">
-          <Award className="h-8 w-8 text-slate-600 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">Complete a course to earn your next certificate</p>
-        </div>
-      </Card>
-    </div>
-  </div>
-);
-
 // ─── TEACHER VIEWS ────────────────────────────────────────────────────────────
 
 const TeacherDashboard = () => (
@@ -538,7 +228,7 @@ const TeacherDashboard = () => (
     <div>
       <h2 className="text-base font-semibold text-white mb-4">Your Courses</h2>
       <div className="space-y-3">
-        {MOCK_TEACHER_COURSES.map((course:any) => (
+        {MOCK_TEACHER_COURSES.map((course: any) => (
           <Card key={course.id} className="bg-[#0f1420] border-white/8 hover:border-white/15 transition-all">
             <CardContent className="p-4">
               <div className="flex items-center gap-4">
@@ -593,7 +283,7 @@ const TeacherCourses = () => (
 
       <TabsContent value="all" className="mt-4">
         <div className="grid grid-cols-3 gap-4">
-          {MOCK_TEACHER_COURSES.map((course:any) => (
+          {MOCK_TEACHER_COURSES.map((course: any) => (
             <Card key={course.id} className="bg-[#0f1420] border-white/8 overflow-hidden group hover:border-white/15 transition-all">
               <div className="h-32 relative">
                 <CoursePlaceholder title={course.title} category="Dev" />
@@ -659,7 +349,7 @@ const TeacherAnalytics = () => (
     </div>
 
     <div className="grid grid-cols-3 gap-4">
-      {MOCK_TEACHER_COURSES.map((course:any) => (
+      {MOCK_TEACHER_COURSES.map((course: any) => (
         <Card key={course.id} className="bg-[#0f1420] border-white/8">
           <CardHeader className="pb-2 pt-4 px-4">
             <CardTitle className="text-sm font-semibold text-white line-clamp-1">{course.title}</CardTitle>
@@ -761,8 +451,8 @@ const TeacherEarnings = () => (
       </CardHeader>
       <CardContent className="pt-0">
         <div className="space-y-4">
-          {MOCK_TEACHER_COURSES.map((course:any) => {
-            const total = MOCK_TEACHER_COURSES.reduce((s:any, c:any) => s + c.revenue, 0);
+          {MOCK_TEACHER_COURSES.map((course: any) => {
+            const total = MOCK_TEACHER_COURSES.reduce((s: any, c: any) => s + c.revenue, 0);
             const pct = Math.round((course.revenue / total) * 100);
             return (
               <div key={course.id}>
@@ -827,10 +517,10 @@ const AdminDashboard = () => (
 
     <div className="grid grid-cols-4 gap-4">
       {[
-        { label: "Total Users",    value: "14,832", icon: Users,              grad: "from-blue-600/20 to-cyan-600/20",    iColor: "text-blue-400",    trend: "+142 this week" },
-        { label: "Total Courses",  value: "284",    icon: BookOpenCheck,      grad: "from-violet-600/20 to-fuchsia-600/20",iColor: "text-violet-400",  trend: "12 pending review" },
-        { label: "Total Revenue",  value: "$1.2M",  icon: CircleDollarSign,   grad: "from-emerald-600/20 to-teal-600/20", iColor: "text-emerald-400", trend: "+18.4% MoM" },
-        { label: "Enrollments",    value: "89,240", icon: UserCheck,          grad: "from-amber-600/20 to-orange-600/20", iColor: "text-amber-400",   trend: "+2,840 this month" },
+        { label: "Total Users", value: "14,832", icon: Users, grad: "from-blue-600/20 to-cyan-600/20", iColor: "text-blue-400", trend: "+142 this week" },
+        { label: "Total Courses", value: "284", icon: BookOpenCheck, grad: "from-violet-600/20 to-fuchsia-600/20", iColor: "text-violet-400", trend: "12 pending review" },
+        { label: "Total Revenue", value: "$1.2M", icon: CircleDollarSign, grad: "from-emerald-600/20 to-teal-600/20", iColor: "text-emerald-400", trend: "+18.4% MoM" },
+        { label: "Enrollments", value: "89,240", icon: UserCheck, grad: "from-amber-600/20 to-orange-600/20", iColor: "text-amber-400", trend: "+2,840 this month" },
       ].map(({ label, value, icon: Icon, grad, iColor, trend }) => (
         <Card key={label} className={`bg-gradient-to-br ${grad} border-white/10`}>
           <CardContent className="p-4">
@@ -1019,7 +709,7 @@ const AdminCourses = () => (
           {MOCK_TEACHER_COURSES.concat([
             { id: "r1", title: "Python for Data Science", students: 0, revenue: 0, avgRating: null, totalVideos: 18, status: "Pending" },
             { id: "r2", title: "Blockchain Fundamentals", students: 0, revenue: 0, avgRating: null, totalVideos: 24, status: "Pending" },
-          ]).map((course:any) => (
+          ]).map((course: any) => (
             <TableRow key={course.id} className="border-white/5 hover:bg-white/2">
               <TableCell className="py-3">
                 <div className="flex items-center gap-2.5">
@@ -1072,9 +762,9 @@ const AdminPayments = () => (
     <div className="grid grid-cols-4 gap-4">
       {[
         { label: "Total Revenue", value: "$1,240,580", color: "text-emerald-400" },
-        { label: "Successful",    value: "8,240",      color: "text-blue-400" },
-        { label: "Pending",       value: "142",        color: "text-amber-400" },
-        { label: "Refunded",      value: "38",         color: "text-rose-400" },
+        { label: "Successful", value: "8,240", color: "text-blue-400" },
+        { label: "Pending", value: "142", color: "text-amber-400" },
+        { label: "Refunded", value: "38", color: "text-rose-400" },
       ].map(({ label, value, color }) => (
         <Card key={label} className="bg-[#0f1420] border-white/8">
           <CardContent className="p-4">
@@ -1127,20 +817,20 @@ export default function LMSApp() {
   const [currentRole, setCurrentRole] = useState("student");
   const [activeView, setActiveView] = useState("s-dashboard");
 
-  const viewMap:any = {
+  const viewMap: any = {
     "s-dashboard": <StudentDashboard setActiveView={setActiveView} />,
-    "s-courses":   <StudentCourses />,
-    "s-browse":    <StudentBrowse />,
-    "s-notes":     <StudentNotes />,
-    "s-certs":     <StudentCerts />,
+    "s-courses": <StudentCourses />,
+    "s-browse": <StudentBrowse />,
+    "s-notes": <StudentNotes />,
+    "s-certs": <StudentCerts />,
     "t-dashboard": <TeacherDashboard />,
-    "t-courses":   <TeacherCourses />,
+    "t-courses": <TeacherCourses />,
     "t-analytics": <TeacherAnalytics />,
-    "t-earnings":  <TeacherEarnings />,
+    "t-earnings": <TeacherEarnings />,
     "a-dashboard": <AdminDashboard />,
-    "a-users":     <AdminUsers />,
-    "a-courses":   <AdminCourses />,
-    "a-payments":  <AdminPayments />,
+    "a-users": <AdminUsers />,
+    "a-courses": <AdminCourses />,
+    "a-payments": <AdminPayments />,
   };
 
   return (
