@@ -31,6 +31,8 @@ export const uploadFileLocal = async (file: File): Promise<string> => {
     await writeFile(filePath, buffer);
 
     // Return the relative path (or absolute, depending on your needs)
+    console.log(filePath);
+    console.log(uniqueName);
     return `/temp/${uniqueName}`;
   } catch (error: any) {
     if (error instanceof ApiError) throw error;

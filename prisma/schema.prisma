@@ -50,7 +50,7 @@ model Course {
   id          String @id @default(uuid())
   title       String
   description String
-  thumbnail   String
+  thumbnail   String?
   amount      Float
 
   teacher   User   @relation("TeacherCourses", fields: [teacherId], references: [id])
